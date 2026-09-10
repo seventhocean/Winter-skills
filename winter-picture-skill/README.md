@@ -7,6 +7,8 @@
 
 未指定风格时默认使用米白水墨模板；明确提到撕纸、做旧纸张、丝网版画或纪实拼贴时使用撕纸模板。
 
+需要严格保留原照片内容时，Skill 会单独生成非摄影区域，再通过 `scripts/compose_picture.py` 确定性拼接；这样只会调整照片尺寸与画布位置，不会让生成模型重画照片。该脚本需要 Pillow。
+
 ## 使用示例
 
 - “用 Winter Picture Skill 把这张照片做成米白水墨明信片。”
@@ -19,6 +21,7 @@
 winter-picture-skill/
 ├── SKILL.md
 ├── agents/openai.yaml
+├── scripts/compose_picture.py
 ├── references/
 │   ├── template-ink-wash-postcard.md
 │   ├── template-torn-paper-screenprint.md
