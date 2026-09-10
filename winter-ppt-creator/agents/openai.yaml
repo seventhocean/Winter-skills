@@ -1,0 +1,4 @@
+interface:
+  display_name: "Winter PPT Creator"
+  short_description: "生成赛博朋克风格的单文件网页演示文稿"
+  default_prompt: "使用 $winter-ppt-creator，把我的主题和内容制作成可翻页的赛博朋克网页 PPT。"

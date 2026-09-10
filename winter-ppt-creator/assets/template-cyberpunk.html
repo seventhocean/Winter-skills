@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WorkBuddy 必装 7 个 Skill · 赛博朋克版</title>
+<title>项目主题 · 赛博朋克演示</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -381,7 +381,7 @@ html, body {
   line-height: 1.5;
 }
 
-/* P4 Humanizer - transform */
+/* P4 Before/After - transform */
 .transform-box {
   background: var(--glass);
   border: 1px solid var(--glass-border);
@@ -396,7 +396,7 @@ html, body {
   text-shadow: 0 0 20px var(--neon-pink);
 }
 
-/* P5 IMA - flow */
+/* P5 Process - flow */
 .flow-row {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -425,7 +425,7 @@ html, body {
   position: absolute; top: 1vh; right: 1vw;
 }
 
-/* P8 Agentkey - radar */
+/* P8 Ecosystem - radar */
 .radar-container {
   position: relative;
   width: min(40vw, 50vh);
@@ -479,6 +479,14 @@ html, body {
   color: var(--text-dim);
   text-transform: uppercase;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -494,14 +502,14 @@ html, body {
   <div class="page-num">01 / 09</div>
   <div class="hex-grid">⬡⬡</div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vh;text-align:center;position:relative;z-index:1">
-    <div class="anim a-up d1 label neon-cyan" style="margin-bottom:1vh">EPISODE 03 · SKILL ARSENAL</div>
-    <div class="anim a-up d2" style="font-weight:900;font-size:min(4vw,6vh);color:var(--text);letter-spacing:-.02em">推荐</div>
-    <div class="cover-number anim a-scale d3">7</div>
-    <div class="anim a-up d4" style="font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:min(5.4vw,9vh);line-height:1;letter-spacing:-.02em;color:#fff">WorkBuddy 必装 Skill</div>
-    <div class="anim a-up d6" style="margin-top:2vh;font-size:min(1.4vw,2.2vh);color:var(--text-dim);font-weight:400">装上这几个，直接变身全能助手</div>
+    <div class="anim a-up d1 label neon-cyan" style="margin-bottom:1vh">PROJECT · PRESENTATION</div>
+    <div class="anim a-up d2" style="font-weight:900;font-size:min(4vw,6vh);color:var(--text);letter-spacing:-.02em">主题</div>
+    <div class="cover-number anim a-scale d3">01</div>
+    <div class="anim a-up d4" style="font-family:'Noto Sans SC',sans-serif;font-weight:900;font-size:min(5.4vw,9vh);line-height:1;letter-spacing:-.02em;color:#fff">在这里填写演示标题</div>
+    <div class="anim a-up d6" style="margin-top:2vh;font-size:min(1.4vw,2.2vh);color:var(--text-dim);font-weight:400">用一句话说明演示的核心价值</div>
     <div class="anim a-up d8" style="margin-top:3vh;display:flex;gap:3vw">
-      <span class="label" style="color:var(--neon-cyan);opacity:0.6">@ 冬天与云</span>
-      <span class="label" style="color:var(--text-dim)">2026.07.10</span>
+      <span class="label" style="color:var(--neon-cyan);opacity:0.6">演示者 / 团队</span>
+      <span class="label" style="color:var(--text-dim)">YYYY.MM.DD</span>
     </div>
   </div>
 </section>
@@ -516,35 +524,35 @@ html, body {
     <div class="office-grid">
       <div class="item anim a-slam d3">
         <div class="icon">📄</div>
-        <div class="name">PDF</div>
-        <div class="desc">合并 / 拆分 / 提取 / OCR<br/>一句话搞定所有 PDF</div>
+        <div class="name">背景</div>
+        <div class="desc">交代问题发生的环境<br/>建立共同上下文</div>
       </div>
       <div class="item anim a-slam d4">
         <div class="icon">📝</div>
-        <div class="name" style="color:var(--neon-pink)">DOCX</div>
-        <div class="desc">创建 / 编辑 / 排版 / 目录<br/>直接输出 .docx 文件</div>
+        <div class="name" style="color:var(--neon-pink)">问题</div>
+        <div class="desc">指出关键矛盾<br/>说明为什么现在要解决</div>
       </div>
       <div class="item anim a-slam d5">
         <div class="icon">📊</div>
-        <div class="name" style="color:var(--neon-green)">XLSX</div>
-        <div class="desc">数据清洗 / 图表 / 公式<br/>Excel 苦手救星</div>
+        <div class="name" style="color:var(--neon-green)">方案</div>
+        <div class="desc">呈现核心做法<br/>连接问题与结果</div>
       </div>
       <div class="item anim a-slam d6">
         <div class="icon">📽️</div>
-        <div class="name" style="color:var(--neon-purple)">PPTX</div>
-        <div class="desc">一键生成演示文稿<br/>告别排版地狱</div>
+        <div class="name" style="color:var(--neon-purple)">结果</div>
+        <div class="desc">说明预期收益<br/>给出可验证指标</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ========== P3: 归藏PPT ========== -->
+<!-- ========== P3: KEY INSIGHT ========== -->
 <section class="slide">
   <div class="page-num">03 / 09</div>
   <div class="hex-grid">⬡</div>
   <div style="display:flex;flex-direction:column;gap:2.4vh;flex:1;position:relative;z-index:1">
     <div class="anim a-left d1 label neon-purple">02 · WEB PPT GENERATOR</div>
-    <div class="anim a-glitch d2 title-big" style="color:#fff">归藏 PPT</div>
+    <div class="anim a-glitch d2 title-big" style="color:#fff">核心洞察</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center">
       <div style="display:flex;flex-direction:column;gap:2vh">
         <div class="anim a-left d3 body-text" style="font-weight:700;font-size:min(2vw,3.2vh);color:var(--text)">一句话描述<br/>→ 完整网页 PPT</div>
@@ -575,7 +583,7 @@ html, body {
           <div style="aspect-ratio:16/9;background:var(--glass);border:1px solid rgba(176,38,255,0.3);display:flex;align-items:center;justify-content:center;font-family:'Orbitron';font-weight:900;font-size:1.2vw;color:var(--text-dim)">TIMELINE</div>
         </div>
         <div class="glass-card purple" style="text-align:center">
-          <div style="font-family:'Noto Sans SC';font-weight:700;font-size:max(14px,1.1vw);color:var(--text)">你现在看的这个 PPT<br/>就是归藏 Skill 生成的</div>
+          <div style="font-family:'Noto Sans SC';font-weight:700;font-size:max(14px,1.1vw);color:var(--text)">在这里填写<br/>一句总结性判断</div>
         </div>
       </div>
     </div>
@@ -610,43 +618,43 @@ html, body {
       </div>
     </div>
     <div class="anim a-up d8" style="text-align:center">
-      <span class="subtitle neon-pink">一键去除 AI 味 · 公众号 / 论文 / 报告必备</span>
+      <span class="subtitle neon-pink">用同一组指标呈现前后变化</span>
     </div>
   </div>
 </section>
 
-<!-- ========== P5: IMA KNOWLEDGE ========== -->
+<!-- ========== P5: PROCESS ========== -->
 <section class="slide">
   <div class="page-num">05 / 09</div>
   <div class="hex-grid">⬡</div>
   <div style="display:flex;flex-direction:column;gap:2.4vh;flex:1;position:relative;z-index:1">
-    <div class="anim a-left d1 label neon-cyan">04 · SECOND BRAIN</div>
-    <div class="anim a-glitch d2 title-big" style="color:#fff">IMA <span class="neon-cyan">知识库</span></div>
+    <div class="anim a-left d1 label neon-cyan">04 · PROCESS</div>
+    <div class="anim a-glitch d2 title-big" style="color:#fff">执行 <span class="neon-cyan">路径</span></div>
     <div class="flow-row">
       <div class="flow-block anim a-slam d3" style="border-top:3px solid var(--neon-cyan)">
         <div class="step-num neon-cyan">01</div>
         <div style="font-size:2.8vw;margin-bottom:1vh">📥</div>
-        <div style="font-family:'Orbitron','Noto Sans SC';font-weight:900;font-size:max(18px,1.8vw);color:var(--neon-cyan)">收集</div>
-        <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.6;margin-top:1vh">网页 / 文件 / 剪藏<br/>一键导入知识库</div>
-        <div class="label" style="color:var(--neon-cyan);opacity:0.5;margin-top:auto;padding-top:2vh">COLLECT</div>
+        <div style="font-family:'Orbitron','Noto Sans SC';font-weight:900;font-size:max(18px,1.8vw);color:var(--neon-cyan)">发现</div>
+        <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.6;margin-top:1vh">识别问题与机会<br/>确认目标和边界</div>
+        <div class="label" style="color:var(--neon-cyan);opacity:0.5;margin-top:auto;padding-top:2vh">DISCOVER</div>
       </div>
       <div class="flow-block anim a-slam d5" style="border-top:3px solid var(--neon-green)">
         <div class="step-num neon-green">02</div>
         <div style="font-size:2.8vw;margin-bottom:1vh">🧠</div>
-        <div style="font-family:'Orbitron','Noto Sans SC';font-weight:900;font-size:max(18px,1.8vw);color:var(--neon-green)">整理</div>
-        <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.6;margin-top:1vh">AI 自动分组 / 摘要<br/>按主题归类</div>
-        <div class="label" style="color:var(--neon-green);opacity:0.5;margin-top:auto;padding-top:2vh">ORGANIZE</div>
+        <div style="font-family:'Orbitron','Noto Sans SC';font-weight:900;font-size:max(18px,1.8vw);color:var(--neon-green)">执行</div>
+        <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.6;margin-top:1vh">完成关键动作<br/>保留检查节点</div>
+        <div class="label" style="color:var(--neon-green);opacity:0.5;margin-top:auto;padding-top:2vh">EXECUTE</div>
       </div>
       <div class="flow-block anim a-slam d7" style="border-top:3px solid var(--neon-purple)">
         <div class="step-num neon-purple">03</div>
         <div style="font-size:2.8vw;margin-bottom:1vh">🔍</div>
-        <div style="font-family:'Orbitron','Noto Sans SC';font-weight:900;font-size:max(18px,1.8vw);color:var(--neon-purple)">调用</div>
-        <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.6;margin-top:1vh">对话式检索<br/>精准命中所需资料</div>
-        <div class="label" style="color:var(--neon-purple);opacity:0.5;margin-top:auto;padding-top:2vh">RETRIEVE</div>
+        <div style="font-family:'Orbitron','Noto Sans SC';font-weight:900;font-size:max(18px,1.8vw);color:var(--neon-purple)">验证</div>
+        <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.6;margin-top:1vh">对照指标验收<br/>沉淀下一轮结论</div>
+        <div class="label" style="color:var(--neon-purple);opacity:0.5;margin-top:auto;padding-top:2vh">VERIFY</div>
       </div>
     </div>
     <div class="anim a-up d9" style="text-align:center">
-      <span class="subtitle neon-cyan">收集 → 整理 → 调用 · 知识闭环</span>
+      <span class="subtitle neon-cyan">发现 → 执行 → 验证 · 完整闭环</span>
     </div>
   </div>
 </section>
@@ -656,36 +664,36 @@ html, body {
   <div class="page-num">06 / 09</div>
   <div class="hex-grid">⬡</div>
   <div style="display:flex;flex-direction:column;gap:2.4vh;flex:1;position:relative;z-index:1">
-    <div class="anim a-left d1 label neon-green">05 · LIVE WEB ACCESS</div>
-    <div class="anim a-glitch d2 title-big" style="color:#fff">WorkBuddy <span class="neon-green">直接上网</span></div>
+    <div class="anim a-left d1 label neon-green">05 · ACTION PLAN</div>
+    <div class="anim a-glitch d2 title-big" style="color:#fff">下一步 <span class="neon-green">行动计划</span></div>
     <div style="display:flex;flex-direction:column;gap:2vh;flex:1;justify-content:center">
       <div class="anim a-left d3" style="display:grid;grid-template-columns:60px 1fr;gap:2vw;align-items:start">
         <div style="font-family:'Orbitron';font-weight:900;font-size:3vw;color:var(--neon-green);opacity:0.3">01</div>
         <div class="glass-card green" style="flex:1">
-          <div style="font-family:'Noto Sans SC';font-weight:900;font-size:max(18px,1.6vw);color:var(--neon-green)">搜索</div>
-          <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.5;margin-top:0.8vh">多引擎聚合搜索 · 全网抓取最新信息</div>
+          <div style="font-family:'Noto Sans SC';font-weight:900;font-size:max(18px,1.6vw);color:var(--neon-green)">立即</div>
+          <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.5;margin-top:0.8vh">填写现在就能开始的第一项行动</div>
           <div class="scan-line" style="background:linear-gradient(90deg,transparent,var(--neon-green),transparent)"></div>
         </div>
       </div>
       <div class="anim a-left d5" style="display:grid;grid-template-columns:60px 1fr;gap:2vw;align-items:start">
         <div style="font-family:'Orbitron';font-weight:900;font-size:3vw;color:var(--neon-cyan);opacity:0.3">02</div>
         <div class="glass-card" style="flex:1">
-          <div style="font-family:'Noto Sans SC';font-weight:900;font-size:max(18px,1.6vw);color:var(--neon-cyan)">抓取</div>
-          <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.5;margin-top:0.8vh">读取网页全文 · 突破登录/反爬限制</div>
+          <div style="font-family:'Noto Sans SC';font-weight:900;font-size:max(18px,1.6vw);color:var(--neon-cyan)">本周</div>
+          <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.5;margin-top:0.8vh">填写本周需要完成的可验收里程碑</div>
           <div class="scan-line"></div>
         </div>
       </div>
       <div class="anim a-left d7" style="display:grid;grid-template-columns:60px 1fr;gap:2vw;align-items:start">
         <div style="font-family:'Orbitron';font-weight:900;font-size:3vw;color:var(--neon-purple);opacity:0.3">03</div>
         <div class="glass-card purple" style="flex:1">
-          <div style="font-family:'Noto Sans SC';font-weight:900;font-size:max(18px,1.6vw);color:var(--neon-purple)">整合</div>
-          <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.5;margin-top:0.8vh">AI 汇总 + 引用来源 · 即搜即用可溯源</div>
+          <div style="font-family:'Noto Sans SC';font-weight:900;font-size:max(18px,1.6vw);color:var(--neon-purple)">随后</div>
+          <div style="font-size:max(13px,0.95vw);color:var(--text-dim);line-height:1.5;margin-top:0.8vh">填写验证通过后的扩展或复盘动作</div>
           <div class="scan-line" style="background:linear-gradient(90deg,transparent,var(--neon-purple),transparent)"></div>
         </div>
       </div>
     </div>
     <div class="anim a-up d9" style="text-align:right">
-      <span class="subtitle neon-green">不切浏览器 · 对话即搜 →</span>
+      <span class="subtitle neon-green">负责人 · 截止时间 · 验收标准 →</span>
     </div>
   </div>
 </section>
@@ -695,35 +703,35 @@ html, body {
   <div class="page-num">07 / 09</div>
   <div class="hex-grid">⬡</div>
   <div style="display:flex;flex-direction:column;gap:2.4vh;flex:1;position:relative;z-index:1">
-    <div class="anim a-left d1 label neon-yellow">06 · SKILL MARKETPLACE</div>
-    <div class="anim a-glitch d2 title-big" style="color:#fff">Find <span class="neon-yellow">Skills</span></div>
+    <div class="anim a-left d1 label neon-yellow">06 · RECOMMENDATION</div>
+    <div class="anim a-glitch d2 title-big" style="color:#fff">关键 <span class="neon-yellow">建议</span></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:4vw;flex:1;align-items:center">
       <div style="display:flex;flex-direction:column;gap:2.4vh">
-        <div class="anim a-left d3" style="font-weight:900;font-size:min(2.2vw,3.6vh);color:var(--text);line-height:1.3">想要什么能力<br/>搜一下就能装</div>
+        <div class="anim a-left d3" style="font-weight:900;font-size:min(2.2vw,3.6vh);color:var(--text);line-height:1.3">用一句话表达<br/>最重要的选择</div>
         <div class="anim a-left d4" style="display:flex;flex-direction:column;gap:1.6vh">
           <div style="display:flex;align-items:center;gap:1.2vw">
             <div style="width:10px;height:10px;background:var(--neon-yellow);box-shadow:0 0 8px var(--neon-yellow)"></div>
-            <span style="font-weight:700;font-size:max(14px,1.1vw)">自然语言描述需求</span>
+            <span style="font-weight:700;font-size:max(14px,1.1vw)">建议一：明确优先事项</span>
           </div>
           <div style="display:flex;align-items:center;gap:1.2vw">
             <div style="width:10px;height:10px;background:var(--neon-yellow);box-shadow:0 0 8px var(--neon-yellow)"></div>
-            <span style="font-weight:700;font-size:max(14px,1.1vw)">自动匹配最佳 Skill</span>
+            <span style="font-weight:700;font-size:max(14px,1.1vw)">建议二：控制实施风险</span>
           </div>
           <div style="display:flex;align-items:center;gap:1.2vw">
             <div style="width:10px;height:10px;background:var(--neon-yellow);box-shadow:0 0 8px var(--neon-yellow)"></div>
-            <span style="font-weight:700;font-size:max(14px,1.1vw)">一键安装即刻使用</span>
+            <span style="font-weight:700;font-size:max(14px,1.1vw)">建议三：定义验证方式</span>
           </div>
         </div>
       </div>
       <div class="anim a-right d4 glass-card" style="border-color:var(--neon-yellow)">
-        <div style="font-family:'JetBrains Mono';font-size:max(13px,1vw);color:var(--neon-yellow);margin-bottom:1.6vh">> "帮我处理 PDF 文件"</div>
+        <div style="font-family:'JetBrains Mono';font-size:max(13px,1vw);color:var(--neon-yellow);margin-bottom:1.6vh">&gt; "在这里填写决策问题"</div>
         <div style="border-top:1px solid rgba(255,230,0,0.2);padding-top:1.6vh;display:flex;flex-direction:column;gap:1.2vh">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-weight:900;font-size:max(15px,1.2vw);color:#fff">📦 awspace/pdf</span>
-            <span class="label" style="color:var(--text-dim)">55K downloads</span>
+            <span style="font-weight:900;font-size:max(15px,1.2vw);color:#fff">推荐方案</span>
+            <span class="label" style="color:var(--text-dim)">PRIORITY 01</span>
           </div>
-          <div style="font-size:max(12px,0.9vw);color:var(--text-dim)">PDF 合并/拆分/提取/OCR…</div>
-          <div style="background:var(--neon-yellow);color:var(--bg);font-family:'Orbitron';font-weight:900;font-size:max(13px,1vw);padding:.8em 0;text-align:center;letter-spacing:.1em;box-shadow:0 0 20px rgba(255,230,0,0.3)">INSTALL ✓</div>
+          <div style="font-size:max(12px,0.9vw);color:var(--text-dim)">用一行说明选择它的关键原因</div>
+          <div style="background:var(--neon-yellow);color:var(--bg);font-family:'Orbitron';font-weight:900;font-size:max(13px,1vw);padding:.8em 0;text-align:center;letter-spacing:.1em;box-shadow:0 0 20px rgba(255,230,0,0.3)">DECIDE ✓</div>
         </div>
         <div class="scan-line" style="background:linear-gradient(90deg,transparent,var(--neon-yellow),transparent)"></div>
       </div>
@@ -731,31 +739,31 @@ html, body {
   </div>
 </section>
 
-<!-- ========== P8: AGENTKEY ========== -->
+<!-- ========== P8: ECOSYSTEM ========== -->
 <section class="slide">
   <div class="page-num">08 / 09</div>
   <div style="display:flex;flex-direction:column;gap:2vh;flex:1;position:relative;z-index:1">
-    <div class="anim a-left d1 label neon-cyan">07 · AGGREGATED SEARCH</div>
-    <div class="anim a-glitch d2 title-mega neon-cyan" style="text-align:center;font-size:min(7vw,12vh)">Agentkey</div>
+    <div class="anim a-left d1 label neon-cyan">07 · ECOSYSTEM</div>
+    <div class="anim a-glitch d2 title-mega neon-cyan" style="text-align:center;font-size:min(7vw,12vh)">关系全景</div>
     <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative">
       <div class="radar-container anim a-scale d3">
         <div class="radar-ring"></div>
         <div class="radar-ring"></div>
         <div class="radar-ring"></div>
         <div class="radar-ring"></div>
-        <div class="radar-center">WB</div>
-        <div class="radar-node anim a-scale d4" style="top:5%;left:15%">Google</div>
-        <div class="radar-node anim a-scale d5" style="top:5%;right:15%">Bing</div>
-        <div class="radar-node anim a-scale d6" style="top:40%;left:-5%">百度</div>
-        <div class="radar-node anim a-scale d7" style="top:40%;right:-5%">知乎</div>
-        <div class="radar-node anim a-scale d8" style="bottom:10%;left:10%">GitHub</div>
-        <div class="radar-node anim a-scale d9" style="bottom:10%;right:10%">X</div>
+        <div class="radar-center">核心</div>
+        <div class="radar-node anim a-scale d4" style="top:5%;left:15%">用户</div>
+        <div class="radar-node anim a-scale d5" style="top:5%;right:15%">产品</div>
+        <div class="radar-node anim a-scale d6" style="top:40%;left:-5%">渠道</div>
+        <div class="radar-node anim a-scale d7" style="top:40%;right:-5%">数据</div>
+        <div class="radar-node anim a-scale d8" style="bottom:10%;left:10%">团队</div>
+        <div class="radar-node anim a-scale d9" style="bottom:10%;right:10%">伙伴</div>
         <div class="radar-node anim a-scale d10" style="bottom:-5%;left:40%;border-color:var(--neon-cyan);color:var(--neon-cyan)">更多…</div>
       </div>
     </div>
     <div class="anim a-up d8" style="display:flex;justify-content:space-between;align-items:end;border-top:1px solid rgba(0,240,255,0.15);padding-top:2vh">
-      <span class="subtitle neon-cyan">全网信息 · 一键聚合</span>
-      <span class="subtitle" style="color:var(--text-dim)">不再逐个平台翻 →</span>
+      <span class="subtitle neon-cyan">核心关系 · 影响路径</span>
+      <span class="subtitle" style="color:var(--text-dim)">标出最关键的连接 →</span>
     </div>
   </div>
 </section>
@@ -765,35 +773,28 @@ html, body {
   <div class="page-num">09 / 09</div>
   <div style="position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,240,255,0.05),rgba(176,38,255,0.05),rgba(57,255,20,0.05));animation:holoShift 6s ease-in-out infinite"></div>
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3vh;text-align:center;position:relative;z-index:1">
-    <div class="anim a-up d1 label neon-cyan">MUST INSTALL · 必装清单</div>
+    <div class="anim a-up d1 label neon-cyan">SUMMARY · 总结</div>
     <div class="anim a-scale d2" style="font-family:'Noto Sans SC';font-weight:900;font-size:min(6vw,10vh);line-height:1;color:#fff">
-      这 <span class="neon-green" style="font-family:'Orbitron';font-size:1.2em">7</span> 个 Skill
+      现在，记住这
     </div>
     <div class="anim a-scale d3" style="font-family:'Noto Sans SC';font-weight:900;font-size:min(6vw,10vh);line-height:1;color:#fff">
-      你<span style="font-style:italic;color:var(--neon-cyan)">一定要装</span>
+      <span style="font-style:italic;color:var(--neon-cyan)">三个关键结论</span>
     </div>
     <div class="anim a-up d5" style="display:flex;flex-wrap:wrap;justify-content:center;gap:1.2vw;margin-top:2vh;max-width:70vw">
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-cyan);color:var(--neon-cyan);box-shadow:0 0 8px rgba(0,240,255,0.2)">PDF</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-pink);color:var(--neon-pink);box-shadow:0 0 8px rgba(255,45,123,0.2)">DOCX</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-green);color:var(--neon-green);box-shadow:0 0 8px rgba(57,255,20,0.2)">XLSX</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-purple);color:var(--neon-purple);box-shadow:0 0 8px rgba(176,38,255,0.2)">PPTX</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-purple);color:var(--neon-purple);box-shadow:0 0 8px rgba(176,38,255,0.2)">归藏PPT</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-pink);color:var(--neon-pink);box-shadow:0 0 8px rgba(255,45,123,0.2)">Humanizer</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-cyan);color:var(--neon-cyan);box-shadow:0 0 8px rgba(0,240,255,0.2)">IMA</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-green);color:var(--neon-green);box-shadow:0 0 8px rgba(57,255,20,0.2)">Web</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-yellow);color:var(--neon-yellow);box-shadow:0 0 8px rgba(255,230,0,0.2)">Find Skills</span>
-      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-cyan);color:var(--neon-cyan);box-shadow:0 0 8px rgba(0,240,255,0.2)">Agentkey</span>
+      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-cyan);color:var(--neon-cyan);box-shadow:0 0 8px rgba(0,240,255,0.2)">结论一</span>
+      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-pink);color:var(--neon-pink);box-shadow:0 0 8px rgba(255,45,123,0.2)">结论二</span>
+      <span class="label" style="padding:.6em 1.2em;border:1px solid var(--neon-green);color:var(--neon-green);box-shadow:0 0 8px rgba(57,255,20,0.2)">结论三</span>
     </div>
     <div class="anim a-up d7" style="display:flex;gap:4vw;margin-top:3vh">
-      <span class="subtitle neon-cyan">合集: WorkBuddy从入门到精通</span>
-      <span class="subtitle neon-pink">关注不迷路 →</span>
+      <span class="subtitle neon-cyan">下一步：填写具体行动</span>
+      <span class="subtitle neon-pink">谢谢观看</span>
     </div>
   </div>
 </section>
 
 </div>
 
-<div id="nav"></div>
+<div id="nav" role="navigation" aria-label="幻灯片导航"></div>
 
 <script>
 const deck = document.getElementById('deck');
@@ -804,16 +805,17 @@ let idx = 0, total = slides.length, lock = false;
 // Build nav dots
 slides.forEach((s, i) => {
   const b = document.createElement('button');
+  b.type = 'button';
   b.className = 'dot';
   b.dataset.i = i;
+  b.setAttribute('aria-label', `转到第 ${i + 1} 页`);
   b.onclick = () => go(i);
   nav.appendChild(b);
 });
 
 function go(n) {
-  if (lock || n === idx) return;
   const newIdx = Math.max(0, Math.min(total - 1, n));
-  const direction = n > idx ? 1 : -1;
+  if (lock || newIdx === idx) return;
   
   // Mark previous slide
   slides[idx].classList.remove('active');
@@ -849,8 +851,14 @@ function go(n) {
 
 // Keyboard
 addEventListener('keydown', e => {
-  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') go(idx + 1);
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(idx - 1);
+  if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+    e.preventDefault();
+    go(idx + 1);
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault();
+    go(idx - 1);
+  }
   if (e.key === 'Home') go(0);
   if (e.key === 'End') go(total - 1);
 });
@@ -875,8 +883,8 @@ addEventListener('touchend', e => {
   if (Math.abs(dx) > 50) go(idx + (dx < 0 ? 1 : -1));
 }, { passive: true });
 
-// Init first slide
-go(0);
+// Init first slide state without replaying its entrance transition.
+nav.querySelector('.dot')?.classList.add('active');
 </script>
 </body>
 </html>
