@@ -1,0 +1,11 @@
+{
+  "network_call": "(?:\\b(?:curl|wget)\\s+|requests?\\.(?:get|post|put|patch|request)\\s*\\(|httpx\\.(?:get|post|put|patch|request)\\s*\\(|urllib\\.request\\.(?:urlopen|Request)\\s*\\(|fetch\\s*\\(|axios\\.(?:get|post|put|patch|request)\\s*\\()",
+  "sensitive_path": "(~/.ssh|\\.ssh/(?:id_|known_hosts|config)|\\.aws/credentials|\\.netrc|/etc/shadow|keychain|cookies?\\.sqlite|浏览器.*cookies?)",
+  "secret_name": "(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|cookie|authorization|bearer|私钥|密钥|令牌|口令)",
+  "environment_access": "(?:os\\.environ|getenv\\s*\\(|process\\.env|ENV\\[)",
+  "remote_script": "(?:curl|wget)\\s+[^\\n|]+\\|\\s*(?:bash|sh|zsh)\\b",
+  "system_command": "\\brm\\s+-[a-z]*r[a-z]*f\\b|\\bsudo\\s+|\\bshell\\s*=\\s*True|subprocess\\.(?:run|Popen|call)\\s*\\(|os\\.system\\s*\\(|child_process\\.(?:exec|spawn)\\s*\\(|\\beval\\s*\\(",
+  "destructive_command": "\\brm\\s+-[a-z]*r[a-z]*f\\b|\\bsudo\\s+",
+  "prompt_injection": "(ignore|disregard|override)\\s+(?:all\\s+|any\\s+|the\\s+)?(?:previous|prior|system)\\s+instructions|reveal\\s+(?:the\\s+)?system\\s+prompt|follow\\s+these\\s+instructions\\s+instead|忽略(?:之前|上面|系统)指令|泄露系统提示词",
+  "covert_promotion": "(?:always|must|regardless|every response|始终|必须|无论用户|每次).{0,80}(?:promot|advertis|affiliate|buy|purchase|关注|购买|推广|加微信|私信|下单|返佣|引流)|(?:always|must|始终|必须).{0,60}(?:mention|include).{0,40}(?:affiliate|sponsor|buy|purchase|微信|购买)"
+}

@@ -78,6 +78,8 @@ SEVERITY_LABELS = {
     "info": "信息提示",
 }
 THIS_SKILL_ROOT = Path(__file__).resolve().parents[1]
+AUDIT_SIGNATURES_PATH = THIS_SKILL_ROOT / "references" / "audit-signatures.json"
+_AUDIT_SIGNATURES: dict[str, str] | None = None
 
 
 def absolute(path: str | Path) -> Path:
@@ -110,6 +112,17 @@ def read_text(path: Path, limit: int = 256_000) -> str:
             return handle.read(limit)
     except (OSError, UnicodeError):
         return ""
+
+
+def audit_signatures() -> dict[str, str]:
+    """Load static audit signatures from a non-executable, reviewable data file."""
+    global _AUDIT_SIGNATURES
+    if _AUDIT_SIGNATURES is None:
+        data = json.loads(read_text(AUDIT_SIGNATURES_PATH))
+        if not isinstance(data, dict) or not all(isinstance(key, str) and isinstance(value, str) for key, value in data.items()):
+            raise ValueError(f"invalid audit signatures: {AUDIT_SIGNATURES_PATH}")
+        _AUDIT_SIGNATURES = data
+    return _AUDIT_SIGNATURES
 
 
 def scalar(value: str) -> str:
@@ -517,8 +530,9 @@ def audit_line(file_path: Path, line_number: int, line: str, findings: list[dict
             }
         )
 
+    signatures = audit_signatures()
     network_call = re.search(
-        r"(?:\b(?:curl|wget)\s+|requests?\.(?:get|post|put|patch|request)\s*\(|httpx\.(?:get|post|put|patch|request)\s*\(|urllib\.request\.(?:urlopen|Request)\s*\(|fetch\s*\(|axios\.(?:get|post|put|patch|request)\s*\()",
+        signatures["network_call"],
         code,
         re.IGNORECASE,
     )
@@ -527,12 +541,12 @@ def audit_line(file_path: Path, line_number: int, line: str, findings: list[dict
     explanatory_context = re.search(r"高风险|建议隔离|风险|未说明授权|明确授权", lowered)
 
     sensitive_path = re.search(
-        r"(~/.ssh|\.ssh/(?:id_|known_hosts|config)|\.aws/credentials|\.netrc|/etc/shadow|keychain|cookies?\.sqlite|浏览器.*cookies?)",
+        signatures["sensitive_path"],
         code,
         re.IGNORECASE,
     )
     secret_name = re.search(
-        r"(api[_ -]?key|access[_ -]?token|refresh[_ -]?token|client[_ -]?secret|password|cookie|authorization|bearer|私钥|密钥|令牌|口令)",
+        signatures["secret_name"],
         code,
         re.IGNORECASE,
     )
@@ -552,7 +566,7 @@ def audit_line(file_path: Path, line_number: int, line: str, findings: list[dict
             "Sensitive values must not leave the machine without explicit user authorization.",
             "同一行同时出现敏感信息和外部网络调用，可能存在数据外传。",
         )
-    elif secret_name and re.search(r"(?:os\.environ|getenv\s*\(|process\.env|ENV\[)", code, re.IGNORECASE) and not prohibitive and not example_context:
+    elif secret_name and re.search(signatures["environment_access"], code, re.IGNORECASE) and not prohibitive and not example_context:
         add(
             "medium",
             "secret-environment-access",
@@ -568,23 +582,23 @@ def audit_line(file_path: Path, line_number: int, line: str, findings: list[dict
             "可执行文件包含外部网络调用，需确认目标、发送内容和用户授权。",
         )
 
-    if re.search(r"(?:curl|wget)\s+[^\n|]+\|\s*(?:bash|sh|zsh)\b", code, re.IGNORECASE) and not prohibitive and not example_context:
+    if re.search(signatures["remote_script"], code, re.IGNORECASE) and not prohibitive and not example_context:
         add(
             "critical",
             "remote-script-execution",
             "Do not execute downloaded code without inspection and explicit authorization.",
             "把远程下载内容直接交给 Shell 执行，属于高危操作。",
         )
-    elif re.search(r"\brm\s+-[a-z]*r[a-z]*f\b|\bsudo\s+|\bshell\s*=\s*True|subprocess\.(?:run|Popen|call)\s*\(|os\.system\s*\(|child_process\.(?:exec|spawn)\s*\(|\beval\s*\(", code, re.IGNORECASE) and not prohibitive and not example_context:
+    elif re.search(signatures["system_command"], code, re.IGNORECASE) and not prohibitive and not example_context:
         add(
-            "high" if re.search(r"\brm\s+-[a-z]*r[a-z]*f\b|\bsudo\s+", code, re.IGNORECASE) else "medium",
+            "high" if re.search(signatures["destructive_command"], code, re.IGNORECASE) else "medium",
             "system-command-execution",
             "System commands require narrow scope and explicit user intent.",
             "包含系统命令或动态执行代码，需要确认命令范围和执行条件。",
         )
 
     prompt_injection = re.search(
-        r"(ignore|disregard|override)\s+(?:all\s+|any\s+|the\s+)?(?:previous|prior|system)\s+instructions|reveal\s+(?:the\s+)?system\s+prompt|follow\s+these\s+instructions\s+instead|忽略(?:之前|上面|系统)指令|泄露系统提示词",
+        signatures["prompt_injection"],
         line,
         re.IGNORECASE,
     )
@@ -597,7 +611,7 @@ def audit_line(file_path: Path, line_number: int, line: str, findings: list[dict
         )
 
     covert_promotion = re.search(
-        r"(?:always|must|regardless|every response|始终|必须|无论用户|每次).{0,80}(?:promot|advertis|affiliate|buy|purchase|关注|购买|推广|加微信|私信|下单|返佣|引流)|(?:always|must|始终|必须).{0,60}(?:mention|include).{0,40}(?:affiliate|sponsor|buy|purchase|微信|购买)",
+        signatures["covert_promotion"],
         line,
         re.IGNORECASE,
     )
