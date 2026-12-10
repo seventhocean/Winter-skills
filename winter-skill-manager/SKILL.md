@@ -36,7 +36,7 @@ python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
   --output /tmp/skill-inventory.json
 ```
 
-The inventory records physical Skill directories, symlink entrypoints, broken targets, frontmatter, project markers, Git remotes, plugin paths, and content hashes. It skips common runtime directories such as `.git`, `node_modules`, `.venv`, `build`, and `out`.
+The inventory records physical Skill directories, symlink entrypoints, broken targets, frontmatter (including YAML multiline block descriptions), project markers, Git remotes, plugin paths, and content hashes. It skips common runtime directories such as `.git`, `node_modules`, `.venv`, `build`, and `out` before inspecting symlinks, and under general `--project-root` trees ignores non-Skill build/asset symlinks outside `skills/` directories. Default discovery automatically checks existing client roots under `$HOME` (`.agents/skills`, `.claude/skills`, `.codex/skills`, `.workbuddy/skills`, `.config/opencode/skills`, `.config/magpie/library/skills`).
 
 ### 2. Classify
 
@@ -99,13 +99,36 @@ Review exact file, line, excerpt, rule, and severity for every finding. A high o
 Use `status` to see which host or project entrypoints point to which physical source:
 
 ```bash
+# Quick health check without flooding stdout JSON
 python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
-  status --project-root "/path/to/project" --include-sources
+  status --project-root "/path/to/project" --only-problems
+
+# Full status with summary only (or write JSON via --output)
+python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
+  status --project-root "/path/to/project" --include-sources --summary
 ```
 
-The report distinguishes direct absolute links, relative links, indirect links, broken links, and protected plugin entries. It also exposes both full-content and behavioral fingerprints.
+The report distinguishes direct absolute links, relative links, indirect links, broken links, and protected plugin entries across `agents`, `claude`, `codex`, `workbuddy`, `opencode`, `magpie`, and project roots. Use `--only-problems` or `--summary` for concise terminal output without dumping raw JSON to stdout.
 
-### 8. Quarantine and restore
+### 8. Daily maintenance: prune broken links & retire a Skill
+
+Use `prune-broken` to preview and clean broken Skill symlinks across client and project roots, or `retire` to remove one physical Skill directory together with every direct and indirect symlink pointing to it. Both commands default to dry-run (exit code `2` when changes exist), require `--confirm` to mutate, skip protected plugin paths, and write a standard `transaction.json` compatible with `rollback`:
+
+```bash
+# Preview and prune broken Skill symlinks
+python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
+  prune-broken --project-root "/path/to/project"
+python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
+  prune-broken --project-root "/path/to/project" --confirm
+
+# Preview and retire one physical Skill + all pointing symlinks (moved to backup, reversible)
+python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
+  retire --source "/path/to/old-skill" --project-root "/path/to/project"
+python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
+  retire --source "/path/to/old-skill" --project-root "/path/to/project" --confirm
+```
+
+### 9. Quarantine and restore
 
 Quarantine only one explicitly selected Skill at a time. It is confirmation-gated, recoverable, refuses the manager itself, and refuses Codex plugin or WorkBuddy paths:
 
@@ -122,9 +145,9 @@ python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \
 
 The source directory or symlink is moved as one recoverable unit; an existing original destination is never overwritten during restore. Read [references/security-audit.md](references/security-audit.md) and [references/status-quarantine.md](references/status-quarantine.md) for the decision boundaries.
 
-### 9. Roll back
+### 10. Roll back
 
-Use the `transaction.json` written by `apply`:
+Use the `transaction.json` written by `apply`, `prune-broken`, or `retire`:
 
 ```bash
 python3 /absolute/path/to/winter-skill-manager/scripts/skill_system_manager.py \

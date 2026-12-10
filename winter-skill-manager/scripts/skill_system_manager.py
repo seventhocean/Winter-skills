@@ -54,7 +54,17 @@ DEFAULT_SKILL_ROOTS = (
     ".claude/skills",
     ".codex/skills",
     ".workbuddy/skills",
+    ".config/opencode/skills",
+    ".config/magpie/library/skills",
 )
+PROJECT_SKILL_SUBDIRS = (
+    ".agents/skills",
+    ".claude/skills",
+    ".codex/skills",
+    ".workbuddy/skills",
+    ".opencode/skills",
+)
+DEFAULT_BACKUP_ROOT = "~/.winter-skill-manager/backups"
 DEFAULT_QUARANTINE_ROOT = "~/.winter-skill-manager/quarantine"
 BEHAVIORAL_SCRIPT_EXTENSIONS = {
     ".bash",
@@ -138,12 +148,34 @@ def frontmatter(path: Path) -> dict[str, str]:
     if not lines or lines[0].strip() != "---":
         return {}
     result: dict[str, str] = {}
-    for line in lines[1:]:
+    idx = 1
+    while idx < len(lines):
+        line = lines[idx]
         if line.strip() == "---":
             break
         match = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
-        if match:
-            result[match.group(1)] = scalar(match.group(2))
+        if not match:
+            idx += 1
+            continue
+        key, raw_val = match.group(1), match.group(2).strip()
+        if raw_val in {">", ">-", ">+", "|", "|-", "|+"}:
+            block_lines: list[str] = []
+            idx += 1
+            while idx < len(lines):
+                sub = lines[idx]
+                if sub.strip() == "---":
+                    break
+                if sub and not sub[0].isspace():
+                    break
+                block_lines.append(sub.strip())
+                idx += 1
+            if raw_val.startswith(">"):
+                result[key] = " ".join(part for part in block_lines if part).strip()
+            else:
+                result[key] = "\n".join(block_lines).strip()
+            continue
+        result[key] = scalar(raw_val)
+        idx += 1
     return result
 
 
@@ -284,28 +316,41 @@ def inspect_path(path: Path, kind: str) -> dict[str, Any]:
     return {"path": str(path), "kind": kind, **source_details(path, kind)}
 
 
-def scan_root(root: Path, max_depth: int) -> list[dict[str, Any]]:
+def is_skill_entrypoint_dir(directory: Path) -> bool:
+    if directory.name.lower() == "skills":
+        return True
+    normalized = "/".join(part.lower() for part in directory.parts)
+    return any(normalized.endswith("/" + rel.lower()) for rel in DEFAULT_SKILL_ROOTS)
+
+
+def scan_root(root: Path, max_depth: int, strict_symlinks: bool = False) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     visited_physical: set[str] = set()
 
     def visit(directory: Path, depth: int) -> None:
         if not directory.is_dir() or directory.is_symlink():
             return
+        in_skill_dir = is_skill_entrypoint_dir(directory)
         try:
             entries = sorted(os.scandir(directory), key=lambda entry: entry.name)
         except OSError:
             return
         for entry in entries:
+            if entry.name in SKIP_DIRS:
+                continue
             path = Path(entry.path)
             try:
                 if entry.is_symlink():
-                    records.append(inspect_path(path, "symlink"))
+                    rec = inspect_path(path, "symlink")
+                    # In general project trees, ignore non-Skill build/asset symlinks
+                    # outside skills/ directories unless they point to an actual Skill.
+                    if strict_symlinks and not in_skill_dir and not rec.get("skill_file"):
+                        continue
+                    records.append(rec)
                     continue
                 if not entry.is_dir(follow_symlinks=False):
                     continue
             except OSError:
-                continue
-            if entry.name in SKIP_DIRS:
                 continue
             if (path / SKILL_FILE).is_file():
                 real = str(path.resolve(strict=False))
@@ -335,15 +380,17 @@ def project_roots(projects: Iterable[str]) -> list[Path]:
         if not root.exists():
             continue
         result.append(root)
-        result.extend(root / relative for relative in DEFAULT_SKILL_ROOTS if (root / relative).exists())
+        result.extend(root / relative for relative in PROJECT_SKILL_SUBDIRS if (root / relative).exists())
     return result
 
 
-def inventory(roots: list[Path], max_depth: int) -> dict[str, Any]:
+def inventory(roots: list[Path], max_depth: int, project_scan_roots: set[Path] | None = None) -> dict[str, Any]:
     records: list[dict[str, Any]] = []
     seen_keys: set[tuple[str, str]] = set()
+    strict_set = {absolute(p) for p in (project_scan_roots or set())}
     for root in roots:
-        for record in scan_root(root, max_depth):
+        strict = absolute(root) in strict_set and not is_skill_entrypoint_dir(root)
+        for record in scan_root(root, max_depth, strict_symlinks=strict):
             key = (record["kind"], record["path"])
             if key not in seen_keys:
                 records.append(record)
@@ -354,6 +401,14 @@ def inventory(roots: list[Path], max_depth: int) -> dict[str, Any]:
         "scan_roots": [str(root) for root in roots],
         "records": records,
     }
+
+
+def collect_inventory_from_args(args: argparse.Namespace) -> dict[str, Any]:
+    roots = [absolute(root) for root in args.scan_root] if args.scan_root else default_roots(absolute(args.home))
+    proj_raw = [absolute(p) for p in args.project_root if absolute(p).exists()]
+    roots.extend(project_roots(args.project_root))
+    deduped = list(dict.fromkeys(root for root in roots if root.exists()))
+    return inventory(deduped, args.max_depth, project_scan_roots=set(proj_raw))
 
 
 def canonical_category(path: Path, args: argparse.Namespace) -> tuple[str | None, list[str]]:
@@ -659,12 +714,7 @@ def audit_data(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def command_audit(args: argparse.Namespace) -> int:
-    if args.input:
-        data = load_json(args.input)
-    else:
-        roots = [absolute(root) for root in args.scan_root] if args.scan_root else default_roots(absolute(args.home))
-        roots.extend(project_roots(args.project_root))
-        data = inventory(list(dict.fromkeys(root for root in roots if root.exists())), args.max_depth)
+    data = load_json(args.input) if args.input else collect_inventory_from_args(args)
     result = audit_data(data)
     print(
         f"audit: {'PASS' if result['ok'] else 'REVIEW REQUIRED'}; "
@@ -673,17 +723,16 @@ def command_audit(args: argparse.Namespace) -> int:
     for severity in ("critical", "high", "medium", "info"):
         if result["summary"].get(severity):
             print(f"  {SEVERITY_LABELS[severity]}: {result['summary'][severity]}")
-    write_json(result, args.output)
+    if args.output or not getattr(args, "summary", False):
+        write_json(result, args.output)
     return 0 if result["ok"] else 1
 
 
 def command_inventory(args: argparse.Namespace) -> int:
-    roots = [absolute(root) for root in args.scan_root] if args.scan_root else default_roots(absolute(args.home))
-    roots.extend(project_roots(args.project_root))
-    roots = list(dict.fromkeys(root for root in roots if root.exists()))
-    data = inventory(roots, args.max_depth)
+    data = collect_inventory_from_args(args)
     print_summary(data, "inventory")
-    write_json(data, args.output)
+    if args.output or not getattr(args, "summary", False):
+        write_json(data, args.output)
     return 0
 
 
@@ -1023,12 +1072,17 @@ def command_quarantine(args: argparse.Namespace) -> int:
 
 
 def host_for_path(path: Path) -> str:
-    parts = {part.lower() for part in path.parts}
+    parts = [part.lower() for part in path.parts]
+    part_set = set(parts)
     if plugin_path(path):
         return "codex-plugin"
     for name in ("claude", "agents", "codex", "workbuddy"):
-        if f".{name}" in parts:
+        if f".{name}" in part_set:
             return name
+    if ".opencode" in part_set or (".config" in part_set and "opencode" in part_set):
+        return "opencode"
+    if ".config" in part_set and "magpie" in part_set:
+        return "magpie"
     return "project-or-other"
 
 
@@ -1098,22 +1152,228 @@ def status_data(data: dict[str, Any], include_sources: bool = False) -> dict[str
 
 
 def command_status(args: argparse.Namespace) -> int:
-    if args.input:
-        data = load_json(args.input)
-    else:
-        roots = [absolute(root) for root in args.scan_root] if args.scan_root else default_roots(absolute(args.home))
-        roots.extend(project_roots(args.project_root))
-        data = inventory(list(dict.fromkeys(root for root in roots if root.exists())), args.max_depth)
+    data = load_json(args.input) if args.input else collect_inventory_from_args(args)
     result = status_data(data, include_sources=args.include_sources)
+    only_problems = getattr(args, "only_problems", False)
+    summary_only = getattr(args, "summary", False)
+    entries = result["entrypoints"]
+    if only_problems:
+        entries = [entry for entry in entries if entry["health"] in {"broken", "missing-skill-file"}]
     print(f"status: entrypoints={result['entrypoint_count']}")
     for key, value in sorted(result["summary"].items()):
         print(f"  {key}: {value}")
-    for entry in result["entrypoints"]:
+    for entry in entries:
         target = entry.get("resolved_path") or "<missing>"
         print(f"  [{entry['host']}] {entry['health']}: {entry['path']} -> {target}")
-    write_json(result, args.output)
+    if only_problems and not entries:
+        print("  (no unhealthy entrypoints)")
+    if args.output:
+        write_json(result, args.output)
+    elif not summary_only and not only_problems:
+        write_json(result, None)
     unhealthy = result["summary"].get("broken", 0) + result["summary"].get("missing-skill-file", 0)
     return 0 if not unhealthy else 1
+
+
+def _symlink_points_to(link_path: Path, target_resolved: Path) -> bool:
+    """Return True if link_path directly or transitively resolves to target_resolved."""
+    if not link_path.is_symlink():
+        return False
+    seen: set[Path] = set()
+    current = link_path
+    while current.is_symlink() and current not in seen:
+        seen.add(current)
+        try:
+            raw = Path(os.readlink(current))
+        except OSError:
+            return False
+        next_path = raw if raw.is_absolute() else (current.parent / raw)
+        if next_path.resolve(strict=False) == target_resolved:
+            return True
+        current = next_path
+    return current.resolve(strict=False) == target_resolved
+
+
+def command_prune_broken(args: argparse.Namespace) -> int:
+    data = collect_inventory_from_args(args)
+    broken_links: list[dict[str, Any]] = []
+    skipped_protected: list[str] = []
+    for record in data.get("records", []):
+        if record.get("kind") != "symlink" or record.get("target_exists"):
+            continue
+        link_path = absolute(record["path"])
+        if plugin_path(link_path):
+            skipped_protected.append(str(link_path))
+            continue
+        broken_links.append(
+            {
+                "path": str(link_path),
+                "host": host_for_path(link_path),
+                "link_target": record.get("link_target") or "",
+            }
+        )
+
+    preview = {
+        "schema_version": 1,
+        "action": "prune-broken",
+        "generated_at": timestamp(),
+        "count": len(broken_links),
+        "broken_links": broken_links,
+        "skipped_protected": skipped_protected,
+    }
+    if not broken_links:
+        print("prune-broken: 0 broken symlink(s) found")
+        if args.output:
+            write_json(preview, args.output)
+        return 0
+
+    if not args.confirm:
+        print(f"dry-run: found {len(broken_links)} broken symlink(s); pass --confirm to remove")
+        for item in broken_links:
+            print(f"  [{item['host']}] {item['path']} -> {item['link_target']} (missing)")
+        if args.output:
+            write_json(preview, args.output)
+        return 2
+
+    backup_root = absolute(args.backup_dir) if args.backup_dir else absolute(DEFAULT_BACKUP_ROOT) / f"prune-broken-{stamp_for_path()}"
+    backup_root.mkdir(parents=True, exist_ok=True)
+    operations: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for item in broken_links:
+        link_path = absolute(item["path"])
+        try:
+            if link_path.is_symlink() and not link_path.exists():
+                link_path.unlink()
+                operations.append(
+                    {
+                        "action": "unlink-symlink",
+                        "path": str(link_path),
+                        "link_target": item["link_target"],
+                    }
+                )
+        except OSError as exc:
+            errors.append(f"{link_path}: {exc}")
+
+    manifest = {
+        "schema_version": 1,
+        "created_at": timestamp(),
+        "action": "prune-broken",
+        "backup_root": str(backup_root),
+        "operations": operations,
+    }
+    manifest_path = backup_root / "transaction.json"
+    write_json(manifest, str(manifest_path))
+    print(f"pruned: {len(operations)} broken symlink(s); manifest: {manifest_path}")
+    if args.output:
+        write_json(manifest, args.output)
+    if errors:
+        for err in errors:
+            print(f"error: {err}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def command_retire(args: argparse.Namespace) -> int:
+    source = absolute(args.source)
+    if is_self_target(source):
+        print("error: refusing to retire Winter Skill Manager itself", file=sys.stderr)
+        return 1
+    if is_protected_runtime_path(source):
+        print("error: refusing to retire a protected plugin or WorkBuddy path", file=sys.stderr)
+        return 1
+    if not source.is_dir() or source.is_symlink() or not (source / SKILL_FILE).is_file():
+        print(f"error: retire --source must be a physical Skill directory containing {SKILL_FILE}: {source}", file=sys.stderr)
+        return 1
+
+    target_resolved = source.resolve(strict=False)
+    data = collect_inventory_from_args(args)
+    pointing_links: list[dict[str, Any]] = []
+    for record in data.get("records", []):
+        if record.get("kind") != "symlink":
+            continue
+        link_path = absolute(record["path"])
+        if plugin_path(link_path):
+            continue
+        if _symlink_points_to(link_path, target_resolved):
+            pointing_links.append(
+                {
+                    "path": str(link_path),
+                    "host": host_for_path(link_path),
+                    "link_target": record.get("link_target") or "",
+                }
+            )
+
+    # Order outer client links before intermediate library links for clean rollback ordering
+    pointing_links.sort(key=lambda item: (item["host"] == "magpie", item["path"]))
+
+    preview = {
+        "schema_version": 1,
+        "action": "retire",
+        "generated_at": timestamp(),
+        "source": str(source),
+        "pointing_links": pointing_links,
+        "link_count": len(pointing_links),
+    }
+    if not args.confirm:
+        print(f"dry-run: would retire Skill {source} and unlink {len(pointing_links)} referencing symlink(s); pass --confirm to apply")
+        for item in pointing_links:
+            print(f"  [{item['host']}] unlink {item['path']} -> {item['link_target']}")
+        if args.output:
+            write_json(preview, args.output)
+        return 2
+
+    backup_root = absolute(args.backup_dir) if args.backup_dir else absolute(DEFAULT_BACKUP_ROOT) / f"retire-{source.name}-{stamp_for_path()}"
+    backup_root.mkdir(parents=True, exist_ok=True)
+    operations: list[dict[str, Any]] = []
+    errors: list[str] = []
+
+    for item in pointing_links:
+        link_path = absolute(item["path"])
+        try:
+            if link_path.is_symlink():
+                link_path.unlink()
+                operations.append(
+                    {
+                        "action": "unlink-symlink",
+                        "path": str(link_path),
+                        "link_target": item["link_target"],
+                    }
+                )
+        except OSError as exc:
+            errors.append(f"unlink {link_path}: {exc}")
+
+    try:
+        removed_to = backup_existing(source, backup_root, len(operations) + 1)
+        if removed_to is None:
+            raise RuntimeError(f"source disappeared before backup: {source}")
+        operations.append(
+            {
+                "action": "remove",
+                "source": str(source),
+                "removed_to": str(removed_to),
+            }
+        )
+    except (OSError, RuntimeError) as exc:
+        errors.append(f"remove {source}: {exc}")
+
+    manifest = {
+        "schema_version": 1,
+        "created_at": timestamp(),
+        "action": "retire",
+        "backup_root": str(backup_root),
+        "operations": operations,
+    }
+    manifest_path = backup_root / "transaction.json"
+    write_json(manifest, str(manifest_path))
+    print(f"retired: {source} (unlinked {len(pointing_links)} symlink(s)); backup: {backup_root}")
+    print(f"manifest: {manifest_path}")
+    if args.output:
+        write_json(manifest, args.output)
+    if errors:
+        for err in errors:
+            print(f"error: {err}", file=sys.stderr)
+        return 1
+    return 0
 
 
 def command_rollback(args: argparse.Namespace) -> int:
@@ -1154,6 +1414,12 @@ def command_rollback(args: argparse.Namespace) -> int:
                 if lexists(removed_to) and not lexists(source):
                     source.parent.mkdir(parents=True, exist_ok=True)
                     shutil.move(str(removed_to), str(source))
+            elif action == "unlink-symlink":
+                link_path = absolute(operation["path"])
+                link_target = operation["link_target"]
+                if not lexists(link_path):
+                    link_path.parent.mkdir(parents=True, exist_ok=True)
+                    os.symlink(link_target, str(link_path))
         except (OSError, RuntimeError) as exc:
             errors.append(f"{operation.get('action')}: {exc}")
     if errors:
@@ -1200,15 +1466,11 @@ def verify_data(data: dict[str, Any]) -> dict[str, Any]:
 
 
 def command_verify(args: argparse.Namespace) -> int:
-    if args.input:
-        data = load_json(args.input)
-    else:
-        roots = [absolute(root) for root in args.scan_root] if args.scan_root else default_roots(absolute(args.home))
-        roots.extend(project_roots(args.project_root))
-        data = inventory(list(dict.fromkeys(root for root in roots if root.exists())), args.max_depth)
+    data = load_json(args.input) if args.input else collect_inventory_from_args(args)
     result = verify_data(data)
     print(f"verify: {'PASS' if result['ok'] else 'FAIL'}; records={result['record_count']}; warnings={len(result['warnings'])}")
-    write_json(result, args.output)
+    if args.output or not getattr(args, "summary", False):
+        write_json(result, args.output)
     return 0 if result["ok"] else 1
 
 
@@ -1238,6 +1500,7 @@ def build_parser() -> argparse.ArgumentParser:
     inventory_parser = subparsers.add_parser("inventory", help="Read-only scan of Skill roots")
     add_scan_arguments(inventory_parser)
     inventory_parser.add_argument("--output", help="Write JSON report to this path")
+    inventory_parser.add_argument("--summary", action="store_true", help="Print summary only without dumping JSON to stdout")
     inventory_parser.set_defaults(function=command_inventory)
 
     classify_parser = subparsers.add_parser("classify", help="Classify an inventory JSON report")
@@ -1248,6 +1511,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     audit_parser = subparsers.add_parser("audit", help="Read-only static security audit of Skill instructions and scripts")
     add_report_arguments(audit_parser)
+    audit_parser.add_argument("--summary", action="store_true", help="Print summary only without dumping JSON to stdout")
     audit_parser.set_defaults(function=command_audit)
 
     plan_parser = subparsers.add_parser("plan", help="Generate a reviewable, non-mutating plan")
@@ -1262,15 +1526,32 @@ def build_parser() -> argparse.ArgumentParser:
     apply_parser.add_argument("--backup-dir", help="Backup directory; defaults next to the plan")
     apply_parser.set_defaults(function=command_apply)
 
-    rollback_parser = subparsers.add_parser("rollback", help="Restore a transaction from apply")
-    rollback_parser.add_argument("--manifest", required=True, help="transaction.json written by apply")
+    rollback_parser = subparsers.add_parser("rollback", help="Restore a transaction from apply, prune-broken, or retire")
+    rollback_parser.add_argument("--manifest", required=True, help="transaction.json written by apply/prune-broken/retire")
     rollback_parser.add_argument("--confirm", action="store_true", help="Confirm rollback")
     rollback_parser.set_defaults(function=command_rollback)
 
     status_parser = subparsers.add_parser("status", help="Inspect Skill symlink entrypoints and their targets")
     add_report_arguments(status_parser)
     status_parser.add_argument("--include-sources", action="store_true", help="Include physical Skill source records")
+    status_parser.add_argument("--only-problems", action="store_true", help="Show only unhealthy entrypoints and skip stdout JSON dump")
+    status_parser.add_argument("--summary", action="store_true", help="Print readable summary without dumping JSON to stdout")
     status_parser.set_defaults(function=command_status)
+
+    prune_parser = subparsers.add_parser("prune-broken", help="Safely remove broken Skill symlinks with reversible manifest")
+    add_scan_arguments(prune_parser)
+    prune_parser.add_argument("--confirm", action="store_true", help="Confirm removal of listed broken symlinks")
+    prune_parser.add_argument("--backup-dir", help="Directory to store rollback transaction.json")
+    prune_parser.add_argument("--output", help="Write JSON preview or manifest to this path")
+    prune_parser.set_defaults(function=command_prune_broken)
+
+    retire_parser = subparsers.add_parser("retire", help="Safely retire one Skill directory and all pointing symlinks")
+    retire_parser.add_argument("--source", required=True, help="Physical Skill directory to retire")
+    add_scan_arguments(retire_parser)
+    retire_parser.add_argument("--confirm", action="store_true", help="Confirm retiring the Skill and unlinking references")
+    retire_parser.add_argument("--backup-dir", help="Backup directory for retired Skill and rollback manifest")
+    retire_parser.add_argument("--output", help="Write JSON preview or manifest to this path")
+    retire_parser.set_defaults(function=command_retire)
 
     quarantine_parser = subparsers.add_parser("quarantine", help="Move one explicitly selected Skill to recoverable isolation")
     quarantine_subparsers = quarantine_parser.add_subparsers(dest="quarantine_command", required=True)
@@ -1295,6 +1576,7 @@ def build_parser() -> argparse.ArgumentParser:
     verify_parser = subparsers.add_parser("verify", help="Check links, Skill files, and duplicate content")
     verify_parser.add_argument("--input", help="Inventory or classified JSON; if omitted, scan")
     verify_parser.add_argument("--output", help="Write JSON verification result")
+    verify_parser.add_argument("--summary", action="store_true", help="Print summary only without dumping JSON to stdout")
     add_scan_arguments(verify_parser)
     verify_parser.set_defaults(function=command_verify)
     return parser
