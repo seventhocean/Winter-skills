@@ -7,6 +7,7 @@ Winter 的公开 Agent Skills 集合，提供可直接安装、复用和更新�
 | Skill | 用途 |
 |---|---|
 | `winter-skill-manager` | 盘点、分类和维护本地 Agent Skills、软链接与项目级引用，支持安全审计、断链清理、可恢复下线/隔离、迁移、验证和回滚。 |
+| `winter-grok-connect` | 基于官方 Grok Build CLI 的只读第二意见、方案评审、反方挑战与可验证原生 X 搜索（需 Node.js 18+ 及 `grok login`，内置运行时改编自 `yichen-grok-consult`，遵循其个人/非商用条款）。 |
 
 ## 安装
 

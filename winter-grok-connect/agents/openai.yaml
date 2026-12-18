@@ -1,0 +1,4 @@
+interface:
+  display_name: "Winter Grok Connect"
+  short_description: "Ask Grok, review drafts, challenge claims, or search X"
+  default_prompt: "Use $winter-grok-connect to get a second opinion from Grok."
